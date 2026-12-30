@@ -2,6 +2,12 @@
 pipeline {
     agent any
 
+    environment {
+        IMAGE_NAME = 'smart-campus-helpdesk'
+        KUBECONFIG = '/var/lib/jenkins/kubeconfig'
+        MINIKUBE_HOME = '/home/ubuntu'
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -36,11 +42,44 @@ pipeline {
                 sh 'venv/bin/python -m flake8 run.py app tests'
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                sh '''
+                    docker build -t ${IMAGE_NAME}:v${BUILD_NUMBER} .
+                '''
+            }
+        }
+
+        stage('Minikube Image Load') {
+            steps {
+                sh '''
+                    minikube image load ${IMAGE_NAME}:v${BUILD_NUMBER}
+                '''
+            }
+        }
+
+        stage('Kubernetes Deploy') {
+            steps {
+                sh '''
+                    kubectl set image deployment/smart-campus-helpdesk \
+                    smart-campus-helpdesk=${IMAGE_NAME}:v${BUILD_NUMBER}
+                '''
+            }
+        }
+
+        stage('Rollout Status') {
+            steps {
+                sh '''
+                    kubectl rollout status deployment/smart-campus-helpdesk
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Smart Campus Helpdesk CI Pipeline Successful!'
+            echo 'Smart Campus Helpdesk CI/CD Pipeline Successful!'
         }
         failure {
             echo 'Pipeline Failed. Check Console Output.'
