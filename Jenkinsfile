@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -18,21 +19,21 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 sh '''
-    python3 -m venv venv
-    venv/bin/pip install -r requirements.txt
-'''
+                    python3 -m venv venv
+                    venv/bin/pip install -r requirements.txt
+                '''
             }
         }
 
         stage('Run Tests') {
             steps {
-                sh 'python3 -m pytest -v'
+                sh 'venv/bin/python -m pytest -v'
             }
         }
 
         stage('Code Quality') {
             steps {
-                sh 'python3 -m flake8 run.py app tests'
+                sh 'venv/bin/python -m flake8 run.py app tests'
             }
         }
     }
@@ -46,3 +47,4 @@ pipeline {
         }
     }
 }
+
