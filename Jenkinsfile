@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -62,8 +61,7 @@ pipeline {
         stage('Kubernetes Deploy') {
             steps {
                 sh '''
-                    kubectl set image deployment/smart-campus-helpdesk \
-                    smart-campus-helpdesk=${IMAGE_NAME}:v${BUILD_NUMBER}
+                    kubectl --kubeconfig=${KUBECONFIG} set image deployment/smart-campus-helpdesk smart-campus-helpdesk=${IMAGE_NAME}:v${BUILD_NUMBER}
                 '''
             }
         }
@@ -71,7 +69,7 @@ pipeline {
         stage('Rollout Status') {
             steps {
                 sh '''
-                    kubectl rollout status deployment/smart-campus-helpdesk
+                    kubectl --kubeconfig=${KUBECONFIG} rollout status deployment/smart-campus-helpdesk
                 '''
             }
         }
