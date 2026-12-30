@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 from datetime import datetime
 
 app = Flask(__name__)
@@ -9,11 +9,7 @@ ticket_id = 1
 
 @app.route("/")
 def home():
-    return jsonify({
-        "project": "AI Smart Campus Helpdesk",
-        "message": "Welcome to Smart Campus Helpdesk",
-        "status": "Running"
-    })
+    return render_template("index.html")
 
 
 @app.route("/api/health")
@@ -33,7 +29,9 @@ def create_ticket():
     data = request.get_json(silent=True) or {}
 
     if not data.get("student_name") or not data.get("issue"):
-        return jsonify({"error": "student_name and issue are required"}), 400
+        return jsonify({
+            "error": "student_name and issue are required"
+        }), 400
 
     ticket = {
         "id": ticket_id,
