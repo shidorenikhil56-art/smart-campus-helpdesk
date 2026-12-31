@@ -5,6 +5,7 @@ pipeline {
         IMAGE_NAME = 'smart-campus-helpdesk'
         KUBECONFIG = '/var/lib/jenkins/kubeconfig'
         MINIKUBE_HOME = '/home/ubuntu'
+        HOME = '/home/ubuntu'
     }
 
     stages {
@@ -53,7 +54,7 @@ pipeline {
         stage('Minikube Image Load') {
             steps {
                 sh '''
-                    minikube image load ${IMAGE_NAME}:v${BUILD_NUMBER}
+                    KUBECONFIG=${KUBECONFIG} minikube image load ${IMAGE_NAME}:v${BUILD_NUMBER}
                 '''
             }
         }
@@ -94,3 +95,4 @@ pipeline {
         }
     }
 }
+
