@@ -2,6 +2,7 @@ import os
 import sqlite3
 from flask import Flask, jsonify, request, render_template
 from datetime import datetime
+from app.chatbot import get_chatbot_response
 
 app = Flask(__name__)
 
@@ -89,5 +90,22 @@ def create_ticket():
     return jsonify(ticket), 201
 
 
+@app.route("/api/chat", methods=["POST"])
+def chat():
+    data = request.get_json(silent=True) or {}
+    message = data.get("message", "").strip()
+
+    if not message:
+        return jsonify({"error": "Message is required"}), 400
+
+    response = get_chatbot_response(message)
+
+    return jsonify({
+        "message": message,
+        "response": response
+    })
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
+

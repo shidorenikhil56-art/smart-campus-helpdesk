@@ -34,12 +34,27 @@ th,td{text-align:left;padding:14px 9px;border-bottom:1px solid #edf0f5}
 th{color:#64748b}
 .tag{background:#dbeafe;color:#1d4ed8;padding:5px 9px;border-radius:15px}
 .empty{color:#94a3b8;text-align:center;padding:25px}
+
+.chat-panel{background:white;margin-top:25px;padding:24px;border-radius:13px;box-shadow:0 3px 15px #00000008}
+.chat-panel h2{margin-bottom:8px}
+.chat-subtitle{font-size:13px;color:#64748b;margin-bottom:15px}
+.chat-box{height:260px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:15px}
+.chat-message{padding:11px 14px;border-radius:10px;margin:9px 0;max-width:85%;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.bot{background:#dbeafe;margin-right:auto}
+.user{background:#dcfce7;margin-left:auto}
+.chat-controls{display:flex;gap:10px;margin-top:12px}
+.chat-controls input{flex:1;min-width:0}
+.chat-controls button{margin-top:0}
+#chatStatus{font-size:12px;color:#64748b;margin-top:8px}
+
 @media(max-width:850px){
 .sidebar{position:relative;width:100%;height:auto;padding:17px}
 .logo{margin-bottom:15px}
 .main{margin:0;padding:18px}
 .cards{grid-template-columns:1fr}
 .content{grid-template-columns:1fr}
+.chat-controls{flex-wrap:wrap}
+.chat-controls button{width:100%}
 }
 </style>
 </head>
@@ -49,6 +64,7 @@ th{color:#64748b}
 <div class="logo">SMART <span>CAMPUS</span></div>
 <div class="nav">▦ &nbsp; Dashboard</div>
 <div class="nav">▤ &nbsp; Helpdesk Tickets</div>
+<div class="nav">💬 &nbsp; Campus Assistant</div>
 </aside>
 
 <main class="main">
@@ -100,6 +116,24 @@ th{color:#64748b}
 </table>
 </div>
 </section>
+
+<section class="chat-panel">
+<h2>💬 Campus FAQ Assistant</h2>
+<p class="chat-subtitle">Ask questions about WiFi, hostel, library, fees and helpdesk tickets.</p>
+
+<div class="chat-box" id="chatBox" aria-live="polite">
+<div class="chat-message bot">Hello! Welcome to Smart Campus Helpdesk. How can I help you?</div>
+</div>
+
+<form id="chatForm">
+<div class="chat-controls">
+<input id="chatInput" placeholder="Type your question here..." autocomplete="off" required>
+<button type="submit" id="sendButton">Send</button>
+</div>
+</form>
+<p id="chatStatus" aria-live="polite"></p>
+</section>
+
 </main>
 
 <script>
@@ -164,7 +198,53 @@ message.textContent=error.message;
 }
 });
 
+document.getElementById('chatForm').addEventListener('submit',async function(e){
+e.preventDefault();
+
+const input=document.getElementById('chatInput');
+const chatBox=document.getElementById('chatBox');
+const status=document.getElementById('chatStatus');
+const sendButton=document.getElementById('sendButton');
+const message=input.value.trim();
+
+if(!message)return;
+
+const userMessage=document.createElement('div');
+userMessage.className='chat-message user';
+userMessage.textContent=message;
+chatBox.appendChild(userMessage);
+
+input.value='';
+sendButton.disabled=true;
+status.textContent='Assistant is typing...';
+chatBox.scrollTop=chatBox.scrollHeight;
+
+try{
+const response=await fetch('/api/chat',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message:message})
+});
+
+const result=await response.json();
+if(!response.ok)throw new Error(result.error || 'Unable to get response');
+
+const botMessage=document.createElement('div');
+botMessage.className='chat-message bot';
+botMessage.textContent=result.response;
+chatBox.appendChild(botMessage);
+status.textContent='';
+}catch(error){
+status.textContent='Unable to connect. Please try again.';
+}finally{
+sendButton.disabled=false;
+input.focus();
+chatBox.scrollTop=chatBox.scrollHeight;
+}
+});
+
 loadTickets();
 </script>
 </body>
 </html>
+
