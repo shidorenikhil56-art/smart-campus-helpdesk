@@ -58,6 +58,16 @@ pipeline {
             }
         }
 
+        stage('Kubernetes Configuration') {
+            steps {
+                sh '''
+                    kubectl --kubeconfig=${KUBECONFIG} apply -f k8s/pvc.yaml
+                    kubectl --kubeconfig=${KUBECONFIG} apply -f k8s/service.yaml
+                    kubectl --kubeconfig=${KUBECONFIG} apply -f k8s/deployment.yaml
+                '''
+            }
+        }
+
         stage('Kubernetes Deploy') {
             steps {
                 sh '''
@@ -84,4 +94,3 @@ pipeline {
         }
     }
 }
-

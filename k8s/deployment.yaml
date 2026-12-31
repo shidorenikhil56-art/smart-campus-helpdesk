@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smart-campus-helpdesk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: smart-campus-helpdesk
+  template:
+    metadata:
+      labels:
+        app: smart-campus-helpdesk
+    spec:
+      containers:
+        - name: smart-campus-helpdesk
+          image: smart-campus-helpdesk:sqlite
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DATABASE_PATH
+              value: /data/tickets.db
+          volumeMounts:
+            - name: database-storage
+              mountPath: /data
+      volumes:
+        - name: database-storage
+          persistentVolumeClaim:
+            claimName: smart-campus-db-pvc
